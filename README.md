@@ -9,7 +9,7 @@ documents and measures what happens.** Several did not survive it. Those are
 marked here and corrected in the book, because a fix that sounds right and does
 not work is worth more to you than one more piece of untested advice.
 
-**Replaying costs nothing and needs no API key.** All 12,903 model responses
+**Replaying costs nothing and needs no API key.** All 13,971 model responses
 behind the figures are recorded and committed, one file per call, and so are
 the 2,125 first recordings of the re-recorded experiments (the `_cli_defaults`
 folders).
