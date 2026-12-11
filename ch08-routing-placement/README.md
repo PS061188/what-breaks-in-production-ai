@@ -71,3 +71,23 @@ first ten notes, Claude Haiku 4.5 with thinking off. 9 of
 10 ended valid after 16 calls. The tenth wrote each sentence's text after its ID
 in all three replies; the validator's error never said that only the IDs were
 wanted. Replays from `fixtures_instructor/` with no key.
+
+## Probe: patient-reported content under Physical Exam (Experiment 8.8)
+
+`probe_source_tag.py`. The 60 ACI-Bench conversations, three runs (`--sample 1..3`,
+each with its own recordings in `fixtures_source/`). Four sources of a PHYSICAL
+EXAMINATION section: the plain template notes Chapter 9 recorded (read from
+`../ch09-sparse-field-fabrication/fixtures_conversation/template`, not re-recorded),
+the template plus a rule defining the section by its source, a tagged-facts version
+(the model lists every fact with a source tag and code builds the exam section from
+the `clinician_exam` facts only), and ACI-Bench's own reference exam and vitals
+sections. Claude Sonnet 5 judges each exam statement against the conversation:
+observed, patient-reported only, unsupported, or not a finding; for the three model
+versions it also checks which reference exam findings the section covers.
+
+Notes with 1+ patient-reported exam line, runs 1 / 2 / 3: template 6 / 8 / 8,
+rule 3 / 6 / 5, tagged 3 / 0 / 3, reference 2 / 1 / 3 (the reference never changes,
+so its spread is the judge's). `--show` prints every flagged case. Ten cases read
+against the conversation: judge right on 8, both misses the patient's answer during
+an exam manoeuvre. Replays from the recordings with no key. Write-up in
+`../FINDINGS.md`.

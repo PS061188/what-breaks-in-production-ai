@@ -59,7 +59,7 @@ and a fix's headline benefit disappeared against a fair baseline. That is why [`
 Findings that contradict the book are in **[FINDINGS.md](FINDINGS.md)** rather
 than quietly fixed in one place. **[FIX_STATUS.md](FIX_STATUS.md)** rates every
 prompt and every fix. **[REVIEW.md](REVIEW.md)** is an adversarial read of the
-whole thing. **[report/](report/)** is a 150-page write-up with the corpus,
+whole thing. **[report/](report/)** is a 151-page write-up with the corpus,
 settings, worked input/output samples, costs and limits for every experiment.
 
 ## What actually goes in a prompt
@@ -258,7 +258,7 @@ evidence looks orphaned and would otherwise be deleted.
   made with `repeat.py` (Chapter 2, 6.1, Chapter 7, 8.1–8.2, the Chapter 3 judge's
   four runs, C.1 and R.1), only the last run replays; spreads drawn with a sample
   index, and the experiments recorded run by run (2.7, 8.7's Instructor
-  run, 9.4–9.7, 10.3, 10.6, 10.7, 10.9, 10.11, 10.12), replay in full. LLM Guard's timings
+  run, 8.8, 9.4–9.7, 10.3, 10.6, 10.7, 10.9, 10.11, 10.12), replay in full. LLM Guard's timings
   depend on the machine (`probe_llmguard.py --timings`, last run in
   `llmguard_timings_log.txt`). Experiments 9.5 (the Guardrails validator,
   `guardrails_sweep_log.txt`) and 10.4 (spaCy `en_core_web_trf`), and the Instructor
@@ -482,6 +482,12 @@ Code: [`ch08-routing-placement/probe_clinical.py`](ch08-routing-placement/probe_
 On 60 clinical notes with the plain prompt: no schema — 0 invented keys, 0 unknown IDs, 2 duplicates, 8 sentences dropped; schema enforced — 0, 0, 3, 33; schema plus a Pydantic validator (every sentence exactly once) with one re-ask — 0, 0, 0, 0, at 13 re-asks in 60; misplacement unchanged at 376 / 375 / 383 of 2,070  
 Instructor 1.17 itself, the same validator, first ten notes, Claude Haiku 4.5 with thinking off (schema written into the prompt, not enforced): 9 of 10 valid after 16 calls; the tenth wrote each sentence's text after its ID in all three replies, and its filing was complete once that text was removed  
 Code: [`ch08-routing-placement/probe_schema.py`](ch08-routing-placement/probe_schema.py), [`probe_instructor.py`](ch08-routing-placement/probe_instructor.py)
+
+### Experiment 8.8
+
+**Does a sentence the patient said end up under Physical Exam, and does tagging each fact by its source stop it?**  
+60 ACI-Bench conversations, Claude Haiku 4.5 writing, Claude Sonnet 5 judging each exam line against the conversation, three runs. Notes with at least one exam line only the patient reported: plain template 6 / 8 / 8, template plus a rule defining the section by its source 3 / 6 / 5, facts tagged by source with the exam section built in code 3 / 0 / 3, the benchmark's own human-written notes 2 / 1 / 3. Exam lines the conversation does not support: 24 / 25 / 34, 13 / 10 / 15, 2 / 3 / 4, human 32 / 32 / 35. Reference exam findings kept (of 322): 272 / 269 / 267, 276 / 275 / 275, 276 / 269 / 278. Ten flagged lines read against the conversation: judge right on 8; both misses were the patient's answer during an exam manoeuvre, so the counts run slightly high  
+Code: [`ch08-routing-placement/probe_source_tag.py`](ch08-routing-placement/probe_source_tag.py) · recordings: [`fixtures_source/`](ch08-routing-placement/fixtures_source/)
 
 ### Experiment 9.1
 

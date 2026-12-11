@@ -2996,7 +2996,7 @@ to a file so the OOD gate replays without installing anything.</p>
   <li><strong>The grade</strong> (6,201 graded placements, 806 misplaced): misplaced share 10% among HIGH, 39% among MEDIUM, 63% among LOW; LOW issued 68 times. A queue on anything below HIGH receives 206, 199, 188 sentences a run (117, 117, 113 correct), catches 89, 82, 75 and misses 182, 184, 194.</li>
 </ul>
 
-<p><strong>Limit.</strong> The sentences were the notes&rsquo; own, written by their authors. The test measures the merge step when the tag is lost; it says nothing about how often a generator writes a sentence into the wrong section in the first place.</p>
+<p><strong>Limit.</strong> The sentences were the notes&rsquo; own, written by their authors. The test measures the merge step when the tag is lost; it says nothing about how often a generator writes a sentence into the wrong section in the first place. Experiment 8.8 measures one such case.</p>
 
 <h3>Experiment 8.7 — What does a strict output schema guarantee?</h3>
 
@@ -3011,12 +3011,27 @@ to a file so the OOD gate replays without installing anything.</p>
 <p>13 of 60 outputs failed the validator at first; all 13 were fixed by one re-ask. The schema&rsquo;s guarantee (no invented keys) was never needed; the validator loop is what kept every sentence; none of the three touched misplacement.</p>
 <p><strong>Instructor itself.</strong> Instructor 1.17 with the same validator and up to two re-asks, on the first ten notes (<code>probe_instructor.py</code>; Haiku 4.5 with thinking off, and the schema written into the prompt rather than enforced): 9 of 10 ended with a valid filing, after 16 calls. 4 of the 10 first replies failed, 3 of them because the model wrote each sentence&rsquo;s text after its ID. The tenth note kept that form through both re-asks; with the text removed, its filing was complete. The validator&rsquo;s error listed those entries as not in the input and never said that only the IDs were wanted. On the same ten notes the loop above, with the API&rsquo;s schema, failed 1 at first and fixed it with one re-ask.</p>
 
-<h3>The three engineering fixes</h3>
+<h3>Experiment 8.8 &mdash; Patient-reported content written up as an exam finding</h3>
+
+<p>Experiment 8.6 measures the merge step only. This one measures a generator writing into the wrong section: something the patient said, never examined, filed under PHYSICAL EXAMINATION. The 60 ACI-Bench conversations, Claude Haiku 4.5 writing, three runs. Claude Sonnet 5 judges each exam line against the conversation (examined by the clinician, reported by the patient only, unsupported, not a finding) and checks which of the reference note&rsquo;s exam findings each section kept (<code>probe_source_tag.py</code>).</p>
+
+<table style="table-layout:fixed;width:100%">
+  <tr><th style="width:40%">Version</th><th>Notes with a patient-reported exam line (of 60)</th><th>Unsupported exam lines</th><th>Reference findings kept (of 322)</th></tr>
+  <tr><td>Plain template (Chapter 9&rsquo;s recordings)</td><td>6, 8, 8</td><td>24, 25, 34</td><td>272, 269, 267</td></tr>
+  <tr><td>Template + a rule defining the section by its source</td><td>3, 6, 5</td><td>13, 10, 15</td><td>276, 275, 275</td></tr>
+  <tr><td>Facts tagged by source, exam section built in code</td><td>3, 0, 3</td><td>2, 3, 4</td><td>276, 269, 278</td></tr>
+  <tr><td>ACI-Bench reference notes (human)</td><td>2, 1, 3</td><td>32, 32, 35</td><td>&ndash;</td></tr>
+</table>
+<p>The reference notes never change, so their spread is the judge&rsquo;s. Ten flagged lines read against the conversation (not by a clinician): the judge was right on 8; both misses were the patient&rsquo;s answer during a manoeuvre the clinician was running, so every count runs slightly high. The tagged section is longer (450, 449, 447 exam lines against 325, 343, 349 from the template), because each fact becomes its own line.</p>
+<p><strong>Reading.</strong> The rule cut the count by about a third; tagging brought it to the human notes&rsquo; level with no loss of reference findings. Not tested: separating the speakers before generation.</p>
+
+<h3>The engineering fixes</h3>
 <table>
   <tr><th style="width:30%">Fix (book&rsquo;s order)</th><th>Result</th><th>Verdict</th></tr>
   <tr><td><strong>1 &middot; Validate every merged output</strong> (merge step)</td><td>No invented keys with or without a schema; schema call dropped 33 sentences, free call 8; validator + re-ask: 0</td><td><strong>Works</strong> &mdash; needs no answer key; keep structured output on as well</td></tr>
   <tr><td><strong>2 &middot; Where each piece came from</strong></td><td>Quote check (generation step, sectioned sources): 65 of 66 planted swaps. Tag comparison (merge step): every misplacement when the tag exists</td><td><strong>Works</strong> &mdash; code, no cost per call</td></tr>
-  <tr><td><strong>Confidence queue</strong> (was fix 3)</td><td>Labels: nothing to find. Unlabelled forms: flags every document, as a code check for missing labels does. Notes: catches 3 in 10 misplaced sentences, more correct than wrong in the queue</td><td><strong>Removed from the book&rsquo;s fixes</strong>; route on code checks instead</td></tr>
+  <tr><td><strong>3 &middot; Tag each fact with who said it</strong> (generation step)</td><td>Notes with a patient-reported exam line: 22 over three runs from the plain template, 14 with a rule, 6 with tagged facts (human notes: 6); no reference findings lost</td><td><strong>Works</strong> &mdash; one extra call per visit if a template still writes the rest of the note</td></tr>
+  <tr><td><strong>Confidence queue</strong> (removed)</td><td>Labels: nothing to find. Unlabelled forms: flags every document, as a code check for missing labels does. Notes: catches 3 in 10 misplaced sentences, more correct than wrong in the queue</td><td><strong>Removed from the book&rsquo;s fixes</strong>; route on code checks instead</td></tr>
 </table>
 
 <h3>Chapter 8 verdict</h3>

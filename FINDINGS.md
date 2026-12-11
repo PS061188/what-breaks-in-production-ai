@@ -2977,3 +2977,40 @@ by figure comparison, 0 false. One recorded count was wrong: Levothyroxine's
 tagger count is 8, not 3. Its flag does not change (8 is below the 12 to 14
 figures every Levothyroxine list carries); Table 10-2 and the report now print 8,
 and Gabapentin's cell prints its count, 13.
+
+## Chapter 8 — patient-reported content written up as an exam finding (Experiment 8.8, recorded 22 Nov 2026, added to the book 10 Dec 2026)
+
+Chapter 8's Experiment 8.6 measures the merge step only; the book said it "says
+nothing about how often a generator writes a sentence into the wrong section".
+This experiment measures one such case: something the patient said, never examined,
+filed under PHYSICAL EXAMINATION. The words are in the conversation, so a
+quote-existence check passes the line; the source is what is wrong.
+
+`ch08-routing-placement/probe_source_tag.py`, the 60 ACI-Bench conversations, Claude
+Haiku 4.5 writing at its API default, Claude Sonnet 5 judging, three runs.
+
+| Version | Notes with 1+ patient-reported exam line (of 60) | Unsupported exam lines | Reference findings kept (of 322) |
+|---|---|---|---|
+| Plain template (Chapter 9's recordings) | 6 / 8 / 8 | 24 / 25 / 34 | 272 / 269 / 267 |
+| Template + rule (section = what the clinician examined, observed or measured) | 3 / 6 / 5 | 13 / 10 / 15 | 276 / 275 / 275 |
+| Tagged facts, exam built in code | 3 / 0 / 3 | 2 / 3 / 4 | 276 / 269 / 278 |
+| ACI-Bench reference notes | 2 / 1 / 3 | 32 / 32 / 35 | – |
+
+Exam statements per run: template 325 / 343 / 349, rule 328 / 332 / 348, tagged
+450 / 449 / 447 (each fact becomes its own line), reference 317.
+
+Judge check: ten flagged lines (four template, two reference, four tagged) were
+read against the conversation, by Claude, not by a clinician. The judge was right
+on 8. Both misses were the patient's answer during a manoeuvre the clinician was
+running (D2N026 neck rotation; D2N022 diminished sensation dictated during the
+exam), which are real exam findings, so every count is slightly high. Case file:
+`questions/source-tag-check-2026-11-22.md` in the book project (not in this repo).
+
+Reading: the rule cut the count by about a third (22 to 14 notes over three runs);
+tagging brought it to the human notes' level (6 and 6) with no loss of reference
+findings, and nearly removed unsupported exam lines. The reference notes carry the
+most unsupported lines, so "unsupported" is not the same as wrong: a scribe may
+record an exam the clinician did without saying it aloud. Not tested: a check that
+separates the speakers before generation.
+
+Book: Chapter 8, engineering fix 3, plus one sentence after Experiment 8.6's limit.
