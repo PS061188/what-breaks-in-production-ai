@@ -9,7 +9,7 @@ documents and measures what happens.** Several did not survive it. Those are
 marked here and corrected in the book, because a fix that sounds right and does
 not work is worth more to you than one more piece of untested advice.
 
-**Replaying costs nothing and needs no API key.** All 13,971 model responses
+**Replaying costs nothing and needs no API key.** All 13,989 model responses
 behind the figures are recorded and committed, one file per call, and so are
 the 2,125 first recordings of the re-recorded experiments (the `_cli_defaults`
 folders).
@@ -546,7 +546,7 @@ Code: [`ch10-silent-omissions/`](ch10-silent-omissions/)
 ### Experiment 10.3
 
 **Can the model count its own source, and does the inventory protocol help?**  
-Claude Haiku 4.5 at its API default (thinking off), six labels, three runs of each instruction: asked to count the dose amounts and check its list against the count, the model's count equalled the number of items it listed in 46 of 54 calls (one-line instruction as printed 15 of 18, the same with the count defined as distinct amounts 18 of 18, the chapter's inventory protocol 13 of 18); the other 8 differed by 1 to 7 items and none sat on a list that had lost a dose of its own drug, so the check still cannot find a gap; figures returned 93%, 93%, 81% with the protocol against 100% in every run for the one-line instruction; the protocol's self-check flagged none of the short lists and 4 of 12 complete ones, each warning about items it judged were not doses or its own miscount. The reference count skips a lab value (serum creatinine 3 mg/dL). The first recording, made with thinking on, replays with `CLI_SETTINGS=cli` (54 of 54; 83%, 83%, 100% against 98% × 3)  
+Claude Haiku 4.5 at its API default (thinking off), six labels, three runs of each instruction: asked to count the dose amounts and check its list against the count, the model's count equalled the number of items it listed in 46 of 54 calls (one-line instruction as printed 15 of 18, the same with the count defined as distinct amounts 18 of 18, the chapter's inventory protocol 13 of 18; a fourth version, the distinct prompt plus "Do not count your own list: count the amounts in the source text itself.", 17 of 18, every list complete); the other 8 differed by 1 to 7 items and none sat on a list that had lost a dose of its own drug, so the check still cannot find a gap; figures returned 93%, 93%, 81% with the protocol against 100% in every run for the one-line instruction; the protocol's self-check flagged none of the short lists and 4 of 12 complete ones, each warning about items it judged were not doses or its own miscount. The reference count skips a lab value (serum creatinine 3 mg/dL). The first recording, made with thinking on, replays with `CLI_SETTINGS=cli` (54 of 54; 83%, 83%, 100% against 98% × 3)  
 Code: [`ch10-silent-omissions/probe_count.py`](ch10-silent-omissions/probe_count.py) · [`probe_protocol.py`](ch10-silent-omissions/probe_protocol.py)
 
 ### Experiment 10.4

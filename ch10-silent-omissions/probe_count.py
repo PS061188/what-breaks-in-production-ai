@@ -11,6 +11,8 @@ This probe asks the same question two ways, on the same six documents:
   as-printed   fixed.py's prompt, word for word
   distinct     the same prompt with the count defined: each different amount once,
                however many times it appears
+  blunt        distinct, plus one line: "Do not count your own list: count the
+               amounts in the source text itself." (added 17 Dec 2026)
 
 and compares every answer with three numbers the code computes without the model:
 distinct figures in the source, mentions in the source, and distinct figures in the
@@ -54,7 +56,15 @@ DISTINCT = AS_PRINTED.replace(
     "many times it appears: \"20 mg\" mentioned three times counts as one) and check\n"
     "your list against that count.")
 
+BLUNT = DISTINCT.replace(
+    "your list against that count.",
+    "your list against that count. Do not count your own list: count the amounts in\n"
+    "the source text itself.")
+assert BLUNT != DISTINCT
+
 PROMPTS = {"as-printed": AS_PRINTED, "distinct": DISTINCT}
+if not SUFFIX:  # added 17 Dec 2026 at the API default only; no first (thinking-on) recording exists
+    PROMPTS["blunt"] = BLUNT
 
 USER = ("List every dose amount mentioned in the text.\n\n"
         "Return only a JSON object with exactly these keys and no other text: "

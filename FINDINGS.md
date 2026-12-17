@@ -3014,3 +3014,36 @@ record an exam the clinician did without saying it aloud. Not tested: a check th
 separates the speakers before generation.
 
 Book: Chapter 8, engineering fix 3, plus one sentence after Experiment 8.6's limit.
+
+## Chapter 10 — "Do not count your own list" (Experiment 10.3, fourth condition, 17 Dec 2026)
+
+Asked by Prachi: would a more direct line stop the model counting its own list?
+`probe_count.py` gained a fourth condition, `blunt`: the `distinct` prompt plus one
+line, "Do not count your own list: count the amounts in the source text itself."
+Same six labels, three runs, Claude Haiku 4.5 at its API default (thinking off),
+18 calls through `claude -p`, recordings in `fixtures_count/blunt/`, output in
+`count_out.txt`. API default only: there is no first (thinking-on) recording, so the
+condition is skipped under `CLI_SETTINGS=cli`. Every record lists claude-haiku-5-5
+beside claude-haiku-4-5: that is the CLI's own background call (one re-sent call:
+17 output tokens on 5.5, 172 on 4.5, which wrote the answer).
+
+| | run 1 | run 2 | run 3 |
+|---|---|---|---|
+| count = items it listed | 6/6 | 5/6 | 6/6 |
+| count = distinct figures in the source | 0/6 | 0/6 | 1/6 |
+| figures returned | 54/54 | 54/54 | 54/54 |
+
+**The line changed nothing that matters.** The count equalled the length of the
+model's own list in 17 of 18 calls (distinct alone: 18 of 18). The exception,
+Sertraline run 2, gave a count of 13 for a list of 16 items; that list was complete.
+Every list in these runs was complete, so the test shows the count copying the list,
+and could not show a missing dose being caught. Counts still sat far from the
+distinct figures in the source: Amoxicillin 19–21 against 10, Gabapentin 23 against 13.
+Warfarin run 3's count of 6 equals the distinct figures, and also its own 6 items.
+
+Not tested: asking for the count in a separate call before any list exists. The
+inventory protocol (count first, same call) already equalled the list in 13 of 18.
+
+Book: Chapter 10, the list-length fix's "Measured here", the chapter takeaway, and
+the experiments table row 10.3.
+
